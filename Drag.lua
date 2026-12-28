@@ -15,23 +15,31 @@ if not sub or not parent then return end
 sub.EventFrame = sub.EventFrame or CreateFrame('Frame') -- The same frame after an upgrade by a newer copy
 
 local function EndDrag()
-    local frame, onCombat = sub.Frame, sub.OnCombat
-    sub.Frame, sub.OnCombat = nil, nil
+    local frame, onInterrupted = sub.Frame, sub.OnInterrupted
+    sub.Frame, sub.OnInterrupted = nil, nil
     sub.EventFrame:UnregisterEvent('PLAYER_REGEN_DISABLED')
     frame:StopMovingOrSizing()
-    return frame, onCombat
+    return frame, onInterrupted
 end
 
--- Starts dragging the frame; false when it cannot be moved now. onCombat(frame) runs right after combat ended the drag,
--- while the frame can still be placed; the player's own mouse-up comes later, and Stop returns false then.
-function sub.Start(frame, onCombat)
+local function Interrupt()
+    local frame, onInterrupted = EndDrag()
+    if onInterrupted then
+        onInterrupted(frame)
+    end
+end
+
+-- Starts dragging the frame; false when it cannot be moved now. onInterrupted(frame) runs right after the start of combat
+-- (or of another frame's drag) ended this one, while the frame can still be placed; the player's own mouse-up comes later,
+-- and Stop returns false then.
+function sub.Start(frame, onInterrupted)
     if not frame:IsMovable() or (InCombatLockdown() and frame:IsProtected()) then
         return false
     end
-    if sub.Frame then
-        EndDrag()
+    if sub.Frame then -- Its mouse-up got lost
+        Interrupt()
     end
-    sub.Frame, sub.OnCombat = frame, onCombat
+    sub.Frame, sub.OnInterrupted = frame, onInterrupted
     sub.EventFrame:RegisterEvent('PLAYER_REGEN_DISABLED')
     frame:StartMoving()
     return true
@@ -51,11 +59,7 @@ function sub.IsDragging(frame)
 end
 
 sub.EventFrame:SetScript('OnEvent', function()
-    if not sub.Frame then
-        return
-    end
-    local frame, onCombat = EndDrag()
-    if onCombat then
-        onCombat(frame)
+    if sub.Frame then
+        Interrupt()
     end
 end)

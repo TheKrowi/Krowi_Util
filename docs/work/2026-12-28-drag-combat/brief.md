@@ -18,8 +18,8 @@ A player drags a Blizzard window (the vendor window, the achievement window, the
 **Where the fix lives: once in Krowi_Util, or the same lines in each addon?** Once in the library: both addons, and later ones, behave the same, and it costs a library release. Krowi agreed to the library on 2026-12-28 (a thumbs-up on the explanation that answered his question). Releases are asked for separately.
 
 Decided by the session:
-- A new submodule, `addon.Util.Drag`, with `Start(frame, onCombat)`, `Stop(frame)` and `IsDragging(frame)`. The consumer keeps its own mouse scripts and its own way of saving the spot, which differ per addon.
-- One drag at a time, since there is one mouse.
+- A new submodule, `addon.Util.Drag`, with `Start(frame, onInterrupted)`, `Stop(frame)` and `IsDragging(frame)`. The consumer keeps its own mouse scripts and its own way of saving the spot, which differ per addon.
+- One drag at a time, since there is one mouse; a drag whose mouse-up got lost ends when another begins, and its owner is told the same way as at the start of combat.
 - `Start` refuses a protected frame in the lockdown, which is blocked today.
 - The event is registered only while a drag runs.
 
@@ -47,4 +47,4 @@ A changed `Drag.lua` raises its minor (`CLAUDE.md`, *Versioning*).
 The release of Krowi_Util 2.9, when the two addons are ready for it.
 
 ## Out of scope
-Resizing (Krowi_ExtendedVendorUI's corner grip uses no protected function) and windows of the addons' own, which are never protected.
+Resizing (Krowi_ExtendedVendorUI's corner grip already waits for the end of combat before it sizes the window, `Gui/MerchantFrame.lua:111-115`) and windows of the addons' own, which are never protected.

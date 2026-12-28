@@ -247,7 +247,7 @@ All colors automatically extend the string type:
 
 | Function | Parameters | Returns | Description |
 |----------|------------|---------|-------------|
-| `Drag.Start` | `frame, onCombat` | boolean | Starts dragging the frame, false when it cannot be moved now. `onCombat(frame)` runs when combat ended the drag |
+| `Drag.Start` | `frame, onInterrupted` | boolean | Starts dragging the frame, false when it cannot be moved now. `onInterrupted(frame)` runs when combat, or another drag, ended this one |
 | `Drag.Stop` | `frame` | boolean | Ends the drag, false when the frame was not being dragged any more |
 | `Drag.IsDragging` | `frame` | boolean | Whether the frame is being dragged |
 

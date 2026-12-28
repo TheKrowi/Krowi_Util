@@ -18,7 +18,7 @@ Brief: [brief.md](brief.md). Status: building
 - If the late run is not blocked, there is no bug: stop and close the issue instead.
 
 ## Proof
-- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 17 passed, 0 failed (2026-12-28)
+- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 18 passed, 0 failed (2026-12-28)
 - `/kdp late`, `/kdp event`, `/kdp merchant` with a training dummy: not run yet
 
 ## Follow-ups
@@ -27,3 +27,7 @@ None yet.
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Taint review 2026-12-28: a second drag ended the first without telling its owner | `Drag.lua` (`Interrupt`), `drag-test.lua` | none: one spot |
+| Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | only if the fight test shows it on a client | open until that test |
+| Taint review: a blocked action can name the addon whose copy of the library loaded first | read all errors in the fight test (`Read-GameErrors.ps1 -All`) | none: how the game assigns blame |
+| Taint review: the `merchant` run proves nothing unless the mouse moved the window first | `KrowiDragProbe.lua` (asks the kit for the move) | none: this test only |

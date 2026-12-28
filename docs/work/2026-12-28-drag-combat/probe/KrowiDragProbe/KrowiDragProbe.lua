@@ -2,6 +2,7 @@
 --   /kdp late      a protected window of its own, the drag stopped a second into the fight (the bug, the control)
 --   /kdp event     the same window, the drag stopped inside PLAYER_REGEN_DISABLED (the fix)
 --   /kdp merchant  the open vendor window made protected, dragged through its own mouse scripts, the mouse-up a second in
+-- The kit's -WaitForDone moves the mouse 150 pixels after that; then start the fight without the mouse (/startattack).
 -- Each run is one entry in KrowiDragProbe_Log, and a line in chat.
 local run, window
 
@@ -36,6 +37,30 @@ local function RunScript(frame, name)
     frame:GetScript(name)(frame, 'LeftButton')
 end
 
+-- A spot 150 pixels beside the cursor; the kit moves the mouse there, and the dragged window has to follow
+local target
+local function AskForMove(frame)
+    if not target then
+        target = CreateFrame('Frame', nil, UIParent)
+        target:SetSize(20, 20)
+        target:SetFrameStrata('TOOLTIP')
+        target:EnableMouse(true)
+    end
+    local scale = UIParent:GetEffectiveScale()
+    local x, y = GetCursorPosition()
+    target:ClearAllPoints()
+    target:SetPoint('CENTER', UIParent, 'BOTTOMLEFT', x / scale + 150, y / scale)
+    target:Show()
+    target:SetScript('OnEnter', function()
+        target:Hide()
+        Note('LeftMoved', frame:GetLeft())
+        if KrowiGameInput then
+            KrowiGameInput.Done()
+        end
+    end)
+    Note('AskedKit', KrowiGameInput and KrowiGameInput.HoverAt(target) or false)
+end
+
 local events = CreateFrame('Frame')
 events:RegisterEvent('PLAYER_REGEN_DISABLED')
 events:RegisterEvent('ADDON_ACTION_BLOCKED')
@@ -53,8 +78,9 @@ events:SetScript('OnEvent', function(_, event, blamed, func)
     Note('ProtectedInHandler', frame:IsProtected())
     if arm == 'event' then
         frame:StopMovingOrSizing()
+        local left, bottom = frame:GetLeft(), frame:GetBottom()
         frame:ClearAllPoints()
-        frame:SetPoint('CENTER', 50, 200)
+        frame:SetPoint('BOTTOMLEFT', UIParent, 'BOTTOMLEFT', left, bottom)
         Note('BlockedInHandler', run.Blocked or false)
     end
     C_Timer.After(1, function()
@@ -96,4 +122,5 @@ SlashCmdList.KROWIDRAGPROBE = function(arm)
         GetWindow():StartMoving()
     end
     Note('Armed', true)
+    AskForMove(arm == 'merchant' and MerchantFrame or GetWindow())
 end

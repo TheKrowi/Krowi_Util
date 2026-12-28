@@ -60,8 +60,10 @@ lockdown = false
 
 Check('not movable: no', sub.Start(NewFrame(false, false)) == false and sub.Frame == nil)
 local other = NewFrame(false)
-sub.Start(window); sub.Start(other)
+local told
+sub.Start(window, function(frame) told = frame end); sub.Start(other)
 Check('a second drag ends the first', not window.moving and other.moving and not sub.IsDragging(window))
+Check('and tells its owner', told == window)
 Check('stopping the first leaves the second', sub.Stop(window) == false and other.moving)
 sub.Stop(other)
 Check('IsDragging(nil) is false', sub.IsDragging(nil) == false)
