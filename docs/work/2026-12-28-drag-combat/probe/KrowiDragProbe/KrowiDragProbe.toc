@@ -1,0 +1,6 @@
+## Interface: 120107, 120105, 50504, 16001
+## Title: Krowi Drag Probe
+## Notes: Throwaway test: can a drag of a protected window still be ended when combat starts?
+## SavedVariables: KrowiDragProbe_Log
+
+KrowiDragProbe.lua

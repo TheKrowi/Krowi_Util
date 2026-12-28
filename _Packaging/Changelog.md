@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.9
+### Added
+- `Drag` submodule: `Drag.Start(frame, onCombat)`, `Drag.Stop(frame)` and `Drag.IsDragging(frame)` drag a window that can be protected, and end the drag when combat starts, before the game blocks it
+
 ## 2.8 - 2026-10-22
 ### Added
 - `IsForever`, true on WoW Forever (16001). `IsClassicEra` stays true there as well, as before, since Forever's build is 1.x
