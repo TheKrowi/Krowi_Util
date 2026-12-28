@@ -65,7 +65,19 @@ sub.Start(window, function(frame) told = frame end); sub.Start(other)
 Check('a second drag ends the first', not window.moving and other.moving and not sub.IsDragging(window))
 Check('and tells its owner', told == window)
 Check('stopping the first leaves the second', sub.Stop(window) == false and other.moving)
-sub.Stop(other)
+Check('a refused start leaves the running drag', sub.Start(NewFrame(false, false)) == false and other.moving and sub.IsDragging(other))
+told = nil
+Check('the same frame again goes on', sub.Start(other, function(frame) told = frame end) and other.moving and told == nil)
+Combat()
+Check('an unprotected frame ends at the start of combat too', not other.moving and told == other)
+lockdown = false
+local inside
+sub.Start(window, function(frame) inside = sub.IsDragging(frame); error('owner') end)
+Check('an error in the owner reaches the game', not pcall(Combat))
+Check('and leaves nothing running', inside == false and not window.moving and next(made.events) == nil)
+lockdown = false
+Check('a start without a callback', sub.Start(window) and (Combat() or not window.moving))
+lockdown = false
 Check('IsDragging(nil) is false', sub.IsDragging(nil) == false)
 
 sub.Start(window, function() calls = calls + 1 end)

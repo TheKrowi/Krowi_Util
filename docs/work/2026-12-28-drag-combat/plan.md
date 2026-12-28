@@ -18,7 +18,7 @@ Brief: [brief.md](brief.md). Status: building
 - If the late run is not blocked, there is no bug: stop and close the issue instead.
 
 ## Proof
-- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 18 passed, 0 failed (2026-12-28)
+- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 24 passed, 0 failed (2026-12-28)
 - `/kdp late`, `/kdp event`, `/kdp merchant` with a training dummy: not run yet
 
 ## Follow-ups

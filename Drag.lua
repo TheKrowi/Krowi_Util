@@ -36,7 +36,7 @@ function sub.Start(frame, onInterrupted)
     if not frame:IsMovable() or (InCombatLockdown() and frame:IsProtected()) then
         return false
     end
-    if sub.Frame then -- Its mouse-up got lost
+    if sub.Frame and sub.Frame ~= frame then -- Its mouse-up got lost; the same frame again just goes on
         Interrupt()
     end
     sub.Frame, sub.OnInterrupted = frame, onInterrupted
