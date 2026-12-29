@@ -7,6 +7,8 @@ end
 
 local lockdown, blocked = false, 0
 function InCombatLockdown() return lockdown end
+local reported
+function geterrorhandler() return function(message) reported = message end end
 
 local function NewFrame(isProtected, movable)
     local frame = { events = {}, protected = isProtected, movable = movable ~= false }
@@ -73,9 +75,19 @@ Check('an unprotected frame ends at the start of combat too', not other.moving a
 lockdown = false
 local inside
 sub.Start(window, function(frame) inside = sub.IsDragging(frame); error('owner') end)
-Check('an error in the owner reaches the game', not pcall(Combat))
+Combat()
+Check('an error in the owner reaches the game', reported ~= nil and reported:find('owner') ~= nil)
 Check('and leaves nothing running', inside == false and not window.moving and next(made.events) == nil)
 lockdown = false
+local restarted
+sub.Start(window, function(frame) restarted = sub.Start(frame) end)
+Combat()
+Check('no new drag from the callback at the start of combat', restarted == false and not window.moving and sub.Frame == nil)
+lockdown = false
+local third = NewFrame(false)
+sub.Start(window, function() restarted = sub.Start(third) end); sub.Start(other)
+Check('nor from the callback of a drag another one ended', restarted == false and not third.moving and other.moving and sub.IsDragging(other))
+Check('a start works again after a callback', sub.Stop(other) and sub.Start(third) and sub.Stop(third))
 Check('a start without a callback', sub.Start(window) and (Combat() or not window.moving))
 lockdown = false
 Check('IsDragging(nil) is false', sub.IsDragging(nil) == false)

@@ -18,7 +18,7 @@ Brief: [brief.md](brief.md). Status: building
 - If the late run is not blocked, there is no bug: stop and close the issue instead.
 
 ## Proof
-- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 24 passed, 0 failed (2026-12-28)
+- `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 27 passed, 0 failed (2026-12-29)
 - Retail, 2026-12-29, a Turnip Punching Bag in Ironforge, in both runs `LockdownInHandler` false, `ProtectedInHandler` true, and the mouse had moved the window first:
   - `/kdp late` (11:17): `KrowiDragProbeWindow:StopMovingOrSizing()` blocked a second into the fight. The bug is real.
   - `/kdp event` (11:18): nothing blocked, and the window stayed where it was let go.
@@ -35,5 +35,6 @@ None yet.
 |---|---|---|
 | Taint review 2026-12-28: a second drag ended the first without telling its owner | `Drag.lua` (`Interrupt`), `drag-test.lua` | none: one spot |
 | Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | no retry added: no stop was blocked in the event in three fights on two clients | none |
+| Code review 2026-12-29: a callback that starts a drag itself brings the bug back at the start of combat, or leaves a third window on the mouse | `Drag.lua` (`Start` returns false inside the callback), `drag-test.lua` | none: one spot |
 | Taint review: a blocked action can name the addon whose copy of the library loaded first | read all errors in the fight test (`Read-GameErrors.ps1 -All`) | none: how the game assigns blame |
 | Taint review: the `merchant` run proves nothing unless the mouse moved the window first | `KrowiDragProbe.lua` (asks the kit for the move) | none: this test only |

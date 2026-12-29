@@ -25,15 +25,17 @@ end
 local function Interrupt()
     local frame, onInterrupted = EndDrag()
     if onInterrupted then
-        onInterrupted(frame)
+        sub.IsInterrupting = true -- A drag started now would outlive the lockdown, or be lost under the one that starts
+        xpcall(function() onInterrupted(frame) end, geterrorhandler())
+        sub.IsInterrupting = nil
     end
 end
 
 -- Starts dragging the frame; false when it cannot be moved now. onInterrupted(frame) runs right after the start of combat
 -- (or of another frame's drag) ended this one, while the frame can still be placed; the player's own mouse-up comes later,
--- and Stop returns false then.
+-- and Stop returns false then. Start returns false inside onInterrupted.
 function sub.Start(frame, onInterrupted)
-    if not frame:IsMovable() or (InCombatLockdown() and frame:IsProtected()) then
+    if sub.IsInterrupting or not frame:IsMovable() or (InCombatLockdown() and frame:IsProtected()) then
         return false
     end
     if sub.Frame and sub.Frame ~= frame then -- Its mouse-up got lost; the same frame again just goes on
