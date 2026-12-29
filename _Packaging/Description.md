@@ -37,6 +37,9 @@ A comprehensive modular utility library for World of Warcraft addon development,
 - **AceLocale Integration**: Built on top of AceLocale-3.0 with improved API
 - **Multi-Language Support**: English, German, French, Chinese (Simplified)
 
+### Drag Module
+- **Combat-Safe Dragging**: Ends the drag of a window that can be protected when combat starts, before the game blocks it
+
 ### Credits System Module
 - **Contributor Recognition**: Formatted lists for special thanks, donations, and localizations
 - **Class Coloring**: Automatic character class color formatting
@@ -239,6 +242,14 @@ All colors automatically extend the string type:
 - `Build`, `Version`, `BuildVersion` (combined build + version)
 - `Author`, `Icon`
 - `CurseForge` (auto-formatted link), `Wago` (auto-formatted link)
+
+### Drag Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Drag.Start` | `frame, onInterrupted` | boolean | Starts dragging the frame, false when it cannot be moved now. `onInterrupted(frame)` runs when combat, or another drag, ended this one |
+| `Drag.Stop` | `frame` | boolean | Ends the drag, false when the frame was not being dragged any more |
+| `Drag.IsDragging` | `frame` | boolean | Whether the frame is being dragged |
 
 ### Credits Functions
 
