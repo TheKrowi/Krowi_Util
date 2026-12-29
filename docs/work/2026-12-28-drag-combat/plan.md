@@ -24,7 +24,9 @@ Brief: [brief.md](brief.md). Status: building
   - `/kdp event` (11:18): nothing blocked, and the window stayed where it was let go.
 - Retail, `/kdp merchant` with Krowi_ExtendedVendorUI: its `main` (12:09) blocked on `MerchantFrame:StopMovingOrSizing()`, called from its `Gui/WindowMover.lua`; its branch with this library (12:10): nothing blocked, window stayed.
 - Mists 5.5.4, 2026-12-29, a taunted cow in Elwynn Forest, same three conditions: `/kdp late` (12:22) blocked, `/kdp event` (12:23) not blocked and the window stayed.
-- Not run: `/kdp merchant` on Mists (no animal to fight near a vendor), and any fight on Forever, Anniversary and Classic Era.
+- Mists, `/kdp merchant` with the final `Drag.lua` (after the code review), a training dummy in Northshire: the addon's `main` blocked on `MerchantFrame:StopMovingOrSizing()` (13:10); its branch not blocked, window stayed (13:12). No trader is within reach of a dummy, so the window was opened empty with `ShowUIPanel(MerchantFrame)`.
+- The Retail runs above are from before the code review's change, which only wraps the callback and refuses a start inside it.
+- Not run: any fight on Forever, Anniversary and Classic Era.
 - What the runs need: BlizzMove off on the character (it takes the vendor window over); the dummy placed before the vendor is opened (a click on the ground places nothing while it is open); the dummy toys share no cooldown, each has an hour, and the game shows it as ready after a restart
 
 ## Follow-ups
@@ -34,7 +36,7 @@ None yet.
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | Taint review 2026-12-28: a second drag ended the first without telling its owner | `Drag.lua` (`Interrupt`), `drag-test.lua` | none: one spot |
-| Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | no retry added: no stop was blocked in the event in three fights on two clients | none |
+| Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | no retry added: no stop was blocked in the event in four fights on two clients | none |
 | Code review 2026-12-29: a callback that starts a drag itself brings the bug back at the start of combat, or leaves a third window on the mouse | `Drag.lua` (`Start` returns false inside the callback), `drag-test.lua` | none: one spot |
 | Taint review: a blocked action can name the addon whose copy of the library loaded first | read all errors in the fight test (`Read-GameErrors.ps1 -All`) | none: how the game assigns blame |
 | Taint review: the `merchant` run proves nothing unless the mouse moved the window first | `KrowiDragProbe.lua` (asks the kit for the move) | none: this test only |
