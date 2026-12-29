@@ -51,7 +51,11 @@ local function AskForMove(frame)
     target:ClearAllPoints()
     target:SetPoint('CENTER', UIParent, 'BOTTOMLEFT', x / scale + 150, y / scale)
     target:Show()
-    target:SetScript('OnEnter', function()
+    target:SetScript('OnUpdate', function() -- No OnEnter: the game sends none while a frame is being moved
+        local nowX, nowY = GetCursorPosition()
+        if math.abs(nowX - x - 150 * scale) > 6 or math.abs(nowY - y) > 6 then
+            return
+        end
         target:Hide()
         Note('LeftMoved', frame:GetLeft())
         if KrowiGameInput then

@@ -19,7 +19,13 @@ Brief: [brief.md](brief.md). Status: building
 
 ## Proof
 - `<kit>\tools\lua51\lua.exe docs\work\2026-12-28-drag-combat\drag-test.lua`: 24 passed, 0 failed (2026-12-28)
-- `/kdp late`, `/kdp event`, `/kdp merchant` with a training dummy: not run yet
+- Retail, 2026-12-29, a Turnip Punching Bag in Ironforge, in both runs `LockdownInHandler` false, `ProtectedInHandler` true, and the mouse had moved the window first:
+  - `/kdp late` (11:17): `KrowiDragProbeWindow:StopMovingOrSizing()` blocked a second into the fight. The bug is real.
+  - `/kdp event` (11:18): nothing blocked, and the window stayed where it was let go.
+- Retail, `/kdp merchant` with Krowi_ExtendedVendorUI: its `main` (12:09) blocked on `MerchantFrame:StopMovingOrSizing()`, called from its `Gui/WindowMover.lua`; its branch with this library (12:10): nothing blocked, window stayed.
+- Mists 5.5.4, 2026-12-29, a taunted cow in Elwynn Forest, same three conditions: `/kdp late` (12:22) blocked, `/kdp event` (12:23) not blocked and the window stayed.
+- Not run: `/kdp merchant` on Mists (no animal to fight near a vendor), and any fight on Forever, Anniversary and Classic Era.
+- What the runs need: BlizzMove off on the character (it takes the vendor window over); the dummy placed before the vendor is opened (a click on the ground places nothing while it is open); the dummy toys share no cooldown, each has an hour, and the game shows it as ready after a restart
 
 ## Follow-ups
 None yet.
@@ -28,6 +34,6 @@ None yet.
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | Taint review 2026-12-28: a second drag ended the first without telling its owner | `Drag.lua` (`Interrupt`), `drag-test.lua` | none: one spot |
-| Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | only if the fight test shows it on a client | open until that test |
+| Taint review: a stop the game blocks after all leaves the window on the cursor with nothing to retry it | no retry added: no stop was blocked in the event in three fights on two clients | none |
 | Taint review: a blocked action can name the addon whose copy of the library loaded first | read all errors in the fight test (`Read-GameErrors.ps1 -All`) | none: how the game assigns blame |
 | Taint review: the `merchant` run proves nothing unless the mouse moved the window first | `KrowiDragProbe.lua` (asks the kit for the move) | none: this test only |
