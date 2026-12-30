@@ -1,4 +1,4 @@
-![Retail](https://img.shields.io/badge/Retail-12.1.5-008833?style=for-the-badge) ![Mists](https://img.shields.io/badge/Mists-5.5.4-28ae7e?style=for-the-badge) ![Titan](https://img.shields.io/badge/Titan-3.80.2-5d6d7e?style=for-the-badge) ![TBC](https://img.shields.io/badge/TBC-2.5.6-62c907?style=for-the-badge) ![Forever](https://img.shields.io/badge/Forever-1.60.1-e6cc80?style=for-the-badge) ![Classic](https://img.shields.io/badge/Classic-1.15.9-c39361?style=for-the-badge)<br>
+![Retail](https://img.shields.io/badge/Retail-12.1.7-008833?style=for-the-badge) ![Mists](https://img.shields.io/badge/Mists-5.5.4-28ae7e?style=for-the-badge) ![Titan](https://img.shields.io/badge/Titan-3.80.2-5d6d7e?style=for-the-badge) ![TBC](https://img.shields.io/badge/TBC-2.5.6-62c907?style=for-the-badge) ![Forever](https://img.shields.io/badge/Forever-1.60.1-e6cc80?style=for-the-badge) ![Classic](https://img.shields.io/badge/Classic-1.15.9-c39361?style=for-the-badge)<br>
 [![CurseForge](https://img.shields.io/badge/curseforge-download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/krowi-util) [![Wago](https://img.shields.io/badge/Wago-Download-c1272d?style=for-the-badge)](https://addons.wago.io/addons/krowi-util)<br>
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mdBFQJYeQZ) [![PayPal](https://img.shields.io/badge/paypal-donate-002991.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=9QEDV37APQ6YJ)
 
@@ -40,6 +40,9 @@ A comprehensive modular utility library for World of Warcraft addon development,
 - **Automatic Detection**: Smart locale detection and fallback handling
 - **AceLocale Integration**: Built on top of AceLocale-3.0 with improved API
 - **Multi-Language Support**: English, German, French, Chinese (Simplified)
+
+### Drag Module
+- **Combat-Safe Dragging**: Ends the drag of a window that can be protected when combat starts, before the game blocks it
 
 ### Credits System Module
 - **Contributor Recognition**: Formatted lists for special thanks, donations, and localizations
@@ -243,6 +246,14 @@ All colors automatically extend the string type:
 - `Build`, `Version`, `BuildVersion` (combined build + version)
 - `Author`, `Icon`
 - `CurseForge` (auto-formatted link), `Wago` (auto-formatted link)
+
+### Drag Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Drag.Start` | `frame, onInterrupted` | boolean | Starts dragging the frame, false when it cannot be moved now. `onInterrupted(frame)` runs when combat, or another drag, ended this one |
+| `Drag.Stop` | `frame` | boolean | Ends the drag, false when the frame was not being dragged any more |
+| `Drag.IsDragging` | `frame` | boolean | Whether the frame is being dragged |
 
 ### Credits Functions
 
