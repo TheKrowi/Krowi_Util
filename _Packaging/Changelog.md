@@ -1,9 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 2.9
+## 2.9 - 2026-12-30
 ### Added
 - `Drag` submodule: `Drag.Start(frame, onInterrupted)`, `Drag.Stop(frame)` and `Drag.IsDragging(frame)` drag a window that can be protected, and end the drag when combat starts, before the game blocks it
+### Changed
+- Updated supported interfaces: `120105 → 120107` (Midnight 12.1.7)
 
 ## 2.8 - 2026-10-22
 ### Added
