@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.10
+### Added
+- `SavedData/Store.lua`, `SavedData/Owner.lua` and `SavedData/Migrations.lua`, which an addon loads into its own namespace: a settings store that saves only what differs from a default, with or without profiles, one owner per saved variable, and numbered migrations of the saved file
+
 ## 2.9 - 2026-12-30
 ### Added
 - `Drag` submodule: `Drag.Start(frame, onInterrupted)`, `Drag.Stop(frame)` and `Drag.IsDragging(frame)` drag a window that can be protected, and end the drag when combat starts, before the game blocks it

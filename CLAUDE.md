@@ -9,7 +9,7 @@ There is no build, lint or test step: the game, through a consumer addon, is the
 - One TOC, `Krowi_Util.toc`: `## Interface: 120107, 50504, 38002, 20506, 16001, 11509`, that is Retail 12.1.7, Mists Classic 5.5.4, Titan Reforged 3.80.2, TBC Anniversary 2.5.6, WoW Forever 1.60.1 and Classic Era 1.15.9. No saved variables.
 - Load order is `Krowi_Util.xml`: the `Krowi_Tooltip` frame, `Libs\Files.xml` (LibStub, CallbackHandler-1.0, LibDataBroker-1.1, AceLocale-3.0), `LibMan.lua`, `Krowi_Util.lua`, `Constants.lua`, `Colors.lua`, `Strings.lua`, `Metadata.lua` (the file is `MetaData.lua`), `Credits.lua`, `Drag.lua`, `LocalizationHelper.lua`, then `Localization\Files.xml` (enUS, deDE, frFR, itIT, ruRU, zhCN, `Shared.lua`). At load time Metadata and LocalizationHelper read `Constants`, Colors calls `DeepCopyTable`, and `Shared.lua` calls the `SetColorOrange` that Colors adds.
 - The submodules and locale files attach to `KROWI_LIBMAN:GetCurrentLibrary()`, which `Krowi_Util.lua` sets to `Krowi_Util_2` even when its copy does not upgrade (`LibMan.lua:23-26`). Nothing that sets another current library may run inside that sequence.
-- `Icon.lua` and `Options\*.lua` are not in the XML. They start with `local addonName, addon = ...` and are loaded into a consumer's namespace by the consumer's own TOC or `Files.xml` (see Consumers).
+- `Icon.lua`, `Options\*.lua` and `SavedData\*.lua` are not in the XML. They start with `local addonName, addon = ...` and are loaded into a consumer's namespace by the consumer's own TOC or `Files.xml` (see Consumers).
 
 ## Versioning
 
@@ -23,7 +23,7 @@ Every embedded copy runs the whole XML, and LibStub keeps the highest minor per 
 | `Drag.lua` | `Krowi_Util_2_Drag`, minor 0 (line 8, since 2.9) | bump that file's minor |
 | `LibMan.lua` | global `KROWI_LIBMAN`, LibStub `Krowi_LibMan` minor 0 | cannot be upgraded, see below |
 | `Localization\*.lua`, `Krowi_Util.xml` | nothing | run for every copy; see Known debt |
-| `Icon.lua`, `Options\*.lua` | nothing | reach players only when a consumer bumps its submodule and releases |
+| `Icon.lua`, `Options\*.lua`, `SavedData\*.lua` | nothing | reach players only when a consumer bumps its submodule and releases |
 | `Libs\*` | their upstream LibStub minors | replace with the upstream file, never edit |
 
 - The minors are independent: a `Krowi_Util_2` bump re-runs only `Krowi_Util.lua`, a submodule bump only that file. Bump every one whose file changed, in the same release.
@@ -50,6 +50,8 @@ Every embedded copy runs the whole XML, and LibStub keeps the highest minor per 
 - `Colors`: `<Name>RGB` tables (with `.Hex`), `<Name>` format strings, `SetTextColor`, `RemoveColor`, `RGBPrct2HEX`, `UnpackRGB`, and a `string.SetColor<Name>` method per colour. `Strings`: `ReplaceVars` (`{key}` placeholders), `AddReloadRequired` and `AddDefaultValueText`, also as `string.K_ReplaceVars`, `K_AddReloadRequired` and `K_AddDefaultValueText`.
 - `LocalizationHelper.InitLocalization(app, appName, silent)` gives `app.Localization` (`NewDefaultLocale`, `NewLocale`, `GetLocale`) on AceLocale; Krowi_Util calls it on itself (`LocalizationHelper.lua:52`), and `Localization/Shared.lua` sets `Krowi_Util_2.L`.
 - Consumer-namespace files: `Options/Options.lua` (`addon.Options`: AceDB `<X-Prefix>_Options`, `Load` runs every table in `OptionsTables`, `Open`, and `string.<X-Acronym>_InjectAddonName` and `_AddDefaultValueText`), `Options/InjectOptions.lua` (`addon.InjectOptions`: dotted-path access into the options table and defaults, plugin pages), `Options/Profiles.lua` (the AceDBOptions page) and `Icon.lua` (`addon.Icon`: LibDataBroker launcher, LibDBIcon button, addon compartment). They expect `NewAddon` with `SetUtil` and `SetMetaData`, the TOC fields above plus `AddonCompartmentFunc*` naming `<X-Prefix>_OnAddonCompartmentClick`, `Enter` and `Leave`, `addon.Options.Defaults.profile.ShowMinimapIcon` and `.Minimap`, `addon.Icon.SetMoreTooltipContent`, and AceDB, AceDBOptions, AceConfig, AceConfigDialog and LibDBIcon from the consumer; Krowi_Util bundles none of those.
+
+- Consumer-namespace files, `SavedData/` (from Krowi_AchievementFilter; no consumer yet, Krowi_Vendorer is the first): `Store.lua` (`addon.Settings`: declared settings, only what differs from a default is saved; account-wide unless the addon names profile systems with `SetProfileSystems` before its first `Declare`), `Owner.lua` (`addon.SavedVariables.New`: one owner per saved variable) and `Migrations.lua` (`addon.Settings.Migrations`, after `Store.lua`: numbered steps, each run once). At `ADDON_LOADED`: `Migrations.Run`, the saved variables assigned back, `Settings.Load`, each owner's `Load`. They need only the addon's namespace, no AceDB. Never make them a LibStub submodule: a newer copy would replace the locals that hold a loaded addon's settings. Krowi_AchievementFilter still runs its own copy (`Settings/Store.lua`, `SavedVariables/Owner.lua`): a fix in one goes to the other. Test: `docs/work/2026-12-31-saved-data/saved-data-test.lua`.
 
 ## Taint-sensitive areas
 
