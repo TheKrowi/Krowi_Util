@@ -172,6 +172,71 @@ do
     Throws('an undeclared key of an owner', 'undeclared key', owner.Get, 'Stray')
 end
 
+-- [[ What the code review found ]] --
+do
+    local addon, s = New()
+    local function Owner(spec)
+        spec.Name, spec.Label = 'TestSaved', 'test'
+        spec.Global, spec.Assign = function() return TestSaved end, function(t) TestSaved = t end
+        spec.Keys = { Rules = 'Rules.lua', Other = 'Rules.lua' }
+        return addon.SavedVariables.New(spec)
+    end
+    TestSaved = nil
+    local owner = Owner({ FormatVersion = 2, Unversioned = 1, Converts = 'all' })
+    owner.Load(nil)
+    owner.Table('Rules')[1] = 'mine'
+    owner.Load(TestSaved)
+    Check('a table the first write made is in the current format', TestSaved.Version == 2 and not owner.Detached and owner.Get('Rules')[1] == 'mine')
+    TestSaved = nil
+    owner.Load(nil)
+    owner.Set('Other', 1)
+    Check('also through Set', TestSaved.Version == 2)
+    TestSaved = nil
+    Owner({ FormatVersion = 2, Create = true }).Load(nil)
+    local older = Owner({ FormatVersion = 1, Create = true })
+    older.Load(TestSaved)
+    Check('an older version leaves a newer first install alone', older.Detached)
+
+    local breaks
+    TestSaved = { Old = 1 }
+    local waiting = Owner({ FormatVersion = 2, Unversioned = 1, Converts = { Rules = true }, Defaults = function(sv)
+        if breaks then error('broken') end
+        sv.Rules = sv.Rules or {}; sv.Other = sv.Other or 5
+    end })
+    waiting.Load(TestSaved)
+    Check('no default for a key that waits', TestSaved.Rules == nil and TestSaved.Other == 5 and next(waiting.Get('Rules')) == nil)
+    TestSaved, breaks = { Rules = { 'old' } }, true
+    pcall(waiting.Load, TestSaved)
+    Check('and it is back after an error', TestSaved.Rules[1] == 'old')
+
+    s.SetProfileSystems({ { Name = 'main', Section = 'Main' } })
+    s.Declare('k', { Default = 1 })
+    local saved = {}
+    s.Load(saved)
+    for _, name in ipairs({ 'SetProfile', 'CopyProfile', 'DeleteProfile', 'ResetProfile' }) do
+        Throws(name .. ' inside WithDefaults', 'inside WithDefaults', s.WithDefaults, function() s[name]('main', 'Alt') end)
+    end
+    Check('the profile stays', s.CurrentProfile('main') == 'Default' and next(saved.Main.ProfileOf) == nil)
+
+    local a2, s2 = New()
+    local m, seen, breaks2 = s2.Migrations, nil, true
+    m.Steps = { { Name = 'one', Run = function() end }, { Name = 'two', Run = function(sv)
+        seen = sv.Settings.MigrationFailed and sv.Settings.MigrationFailed.Touched
+        sv.Settings = { MigrationFailed = sv.Settings.MigrationFailed }
+        if breaks2 then error('broken') end
+    end } }
+    s2.Declare('a.on', { Default = true })
+    local sv = {}
+    m.Run(sv, {})
+    Check('Version stays when the step replaced the table', sv.Settings.Version == 1)
+    s2.Load(sv.Settings)
+    s2.Set('a.on', false)
+    m.Run(sv, {})
+    Check('the retry knows what the player set', seen and seen['account:a.on'] == true)
+    m.Run(sv, {})
+    Check('also after a second failure', seen and seen['account:a.on'] == true)
+end
+
 -- [[ 7: two addons ]] --
 do
     local a, sa = New()

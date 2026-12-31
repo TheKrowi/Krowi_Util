@@ -48,12 +48,17 @@ local function VersionOf(sv)
 end
 
 -- On an error the chain stops: Version stays, the failure goes in the settings table's MigrationFailed (Step, AddonVersion,
--- Error with its stack), and the step runs again at the next load
+-- Error with its stack, Touched), and the step runs again at the next load. Touched holds what the player set since the
+-- first failure, as the store marks it (Store.lua, Touch): a step that writes settings leaves those alone when it runs again
 local function RunStep(sv, context, n, step)
+    local before = SettingsOf(sv)
+    local version, failed = before.Version, before.MigrationFailed
+    local touched = type(failed) == 'table' and failed.Step == n and type(failed.Touched) == 'table' and failed.Touched or {}
     local ok, result = xpcall(function() return step.Run(sv, context) end, Traceback)
     local settings = SettingsOf(sv) -- read after the step, in case it put a new table in place
     if not ok then
-        settings.MigrationFailed = { Step = n, AddonVersion = context.AddonVersion, Error = result }
+        settings.Version = version
+        settings.MigrationFailed = { Step = n, AddonVersion = context.AddonVersion, Error = result, Touched = touched }
         migrations.Failed = settings.MigrationFailed
         Log(('migration %d: error: %s'):format(n, Message(result)))
         return 'error'

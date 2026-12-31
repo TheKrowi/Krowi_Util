@@ -154,7 +154,8 @@ end
 -- declaration: Kind ("value", "map" or "object"; default "value"), Type, Default, Min, Max, Step, Scope
 -- ("profile" or "account"; default "profile", or "account" in an addon without profile systems), System (default the
 -- first one), Depth (a map's levels, 1 or 2; default 1). Declaring a key again replaces its declaration; saved values are
--- never touched by it.
+-- never touched by it. An object's default holds only fields that are never removed: the saved difference has no way to say
+-- that one is gone, so it would be back after a reload. A list the player shortens starts from an empty default.
 function settings.Declare(key, declaration)
     declaration.Key = key
     declaration.Kind = declaration.Kind or 'value'
@@ -469,6 +470,11 @@ local function Section(system)
     return root[section]
 end
 
+-- A profile change writes the real saved table, which WithDefaults' throwaway layer does not cover
+local function NotInDefaults()
+    if inDefaults then error('addon.Settings: a profile change inside WithDefaults', 3) end
+end
+
 -- The profile names of a system, sorted: every profile that exists, and the current one (as AceDB listed them)
 function settings.Profiles(system)
     local data = Section(system)
@@ -487,6 +493,7 @@ end
 -- Switches the character to the profile name, creating it when new
 function settings.SetProfile(system, name)
     local data = Section(system)
+    NotInDefaults()
     if name == currentName[system] then return end
     local to = data.Profiles[name] or {}
     local before = Before(system, current[system], to)
@@ -500,6 +507,7 @@ end
 -- Copies the profile name into the current one
 function settings.CopyProfile(system, name)
     local data = Section(system)
+    NotInDefaults()
     if name == currentName[system] then error('addon.Settings: cannot copy a profile into itself', 2) end
     local from = data.Profiles[name]
     if not from then error('addon.Settings: no profile ' .. tostring(name), 2) end
@@ -516,6 +524,7 @@ end
 -- Deletes the profile name; silent: no error when there is none. Characters on it go back to Default.
 function settings.DeleteProfile(system, name, silent)
     local data = Section(system)
+    NotInDefaults()
     if name == currentName[system] then error('addon.Settings: cannot delete the active profile', 2) end
     local store = data.Profiles[name]
     if not store then
@@ -536,6 +545,7 @@ end
 -- Empties the current profile: every setting in it back to its default
 function settings.ResetProfile(system)
     Section(system)
+    NotInDefaults()
     local store = current[system]
     local before = Before(system, store)
     built[store] = nil

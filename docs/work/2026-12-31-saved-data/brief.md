@@ -1,7 +1,7 @@
 # Brief: a shared settings store, saved-variable owners and migration runner
 
 Asked by Krowi (maintainer), 2026-12-27. Source: idea, from the audit of Krowi_Vendorer's auto sell rules, whose agreed second step is to bring Krowi_AchievementFilter's saved-data system into Krowi_Util ("All looks fine as suggested or recommended, and the things we settled on").
-Status: signed (agent, 2026-12-31)
+Status: done (signed by the agent, 2026-12-31)
 
 ## What you want and why
 

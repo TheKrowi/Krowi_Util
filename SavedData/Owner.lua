@@ -96,6 +96,14 @@ function savedVariables.New(spec)
         return standIn or spec.Global()
     end
 
+    -- The variable's table, made now and so in the current format: stamped, or a later version would take it for the format
+    -- before, and an older one for its own
+    local function Make()
+        local sv = { Version = spec.FormatVersion }
+        spec.Assign(sv)
+        return sv
+    end
+
     -- The check is written out in each accessor rather than called: Get runs in the tooltips and the login walk, where one
     -- more call per read shows
     local undeclared = spec.Name .. ': the undeclared key '
@@ -117,8 +125,7 @@ function savedVariables.New(spec)
         end
         local sv = pending and pending[key] and pendingStandIn or standIn or spec.Global()
         if sv == nil then
-            sv = {}
-            spec.Assign(sv)
+            sv = Make()
         end
         local t = sv[key]
         if t == nil then
@@ -138,8 +145,7 @@ function savedVariables.New(spec)
             if value == nil then
                 return
             end
-            sv = {}
-            spec.Assign(sv)
+            sv = Make()
         end
         sv[key] = value
     end
@@ -182,12 +188,8 @@ function savedVariables.New(spec)
             if not spec.Create then
                 return
             end
-            sv = {}
-            if spec.Converts then
-                sv.Version = spec.FormatVersion -- made now, so in the current format
-                version = spec.FormatVersion
-            end
-            spec.Assign(sv)
+            sv = Make()
+            version = sv.Version
         end
         -- A table waiting for its conversion (it failed, or migration 1 waits for an update): its converted keys, or the
         -- whole of it, on a stand-in for the session; the old shape is neither read nor written
@@ -215,7 +217,19 @@ function savedVariables.New(spec)
             owner.Log[#owner.Log + 1] = spec.Label .. ': not converted yet; ' .. SortedList(names) .. ' on a stand-in this session, nothing of it saved'
         end
         if spec.Defaults then
-            spec.Defaults(sv)
+            -- the keys that wait for their conversion are out of the way meanwhile: a default in the new shape would make
+            -- the conversion take them for done
+            local waiting = {}
+            for key in next, pending or {} do
+                waiting[key], sv[key] = sv[key], nil
+            end
+            local ok, err = pcall(spec.Defaults, sv)
+            for key in next, pending or {} do
+                sv[key] = waiting[key]
+            end
+            if not ok then
+                error(err, 0)
+            end
         end
         local unknown, old = {}, {}
         for key in next, sv do
